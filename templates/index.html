@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Tumor Classifier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #10151d;
+    --panel-2: #141b25;
+    --border: #1c2530;
+    --border-strong: #2a3645;
+    --teal: #5eead4;
+    --teal-dim: #2dd4bf;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --text: #eef2f6;
+    --text-dim: #8b97a8;
+    --text-faint: #4b5563;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+  body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 24px;
+  }
+  .shell {
+    width: 100%;
+    max-width: 920px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--teal);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--teal);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; font-weight: 600;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .topbar .meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    text-align: right;
+    line-height: 1.6;
+  }
+  .topbar .meta .dot { color: var(--teal); }
+
+  /* Main grid: workstation panel */
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  @media (max-width: 720px) {
+    .panel { grid-template-columns: 1fr; }
+  }
+  .pane {
+    background: var(--panel);
+    padding: 28px;
+  }
+  .pane-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  /* Upload zone */
+  .scan-frame {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--panel-2);
+    transition: border-color 0.15s;
+  }
+  .scan-frame:hover { border-color: var(--teal-dim); }
+  .scan-frame input { display: none; }
+  .scan-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .placeholder {
+    text-align: center;
+    color: var(--text-faint);
+    padding: 20px;
+  }
+  .placeholder svg { width: 36px; height: 36px; margin-bottom: 12px; stroke: var(--text-faint); }
+  .placeholder p { font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
+  .placeholder span { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-faint); }
+
+  .scanline {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--teal), transparent);
+    box-shadow: 0 0 12px 1px var(--teal);
+    top: 0;
+    display: none;
+  }
+  .scanline.active {
+    display: block;
+    animation: sweep 1.4s ease-in-out infinite;
+  }
+  @keyframes sweep {
+    0% { top: 0%; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  button#predictBtn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    background: transparent;
+    border: 1px solid var(--teal-dim);
+    color: var(--teal);
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button#predictBtn:hover:not(:disabled) { background: rgba(94,234,212,0.08); }
+  button#predictBtn:disabled {
+    border-color: var(--border);
+    color: var(--text-faint);
+    cursor: not-allowed;
+  }
+
+  /* Results pane */
+  .result-empty {
+    height: 100%;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-faint);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .verdict {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .verdict-label { font-size: 22px; font-weight: 600; text-transform: capitalize; letter-spacing: -0.01em; }
+  .verdict-conf { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--amber); font-weight: 500; }
+
+  .prob-row { margin-bottom: 14px; }
+  .prob-row:last-child { margin-bottom: 0; }
+  .prob-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .prob-name { color: var(--text-dim); text-transform: capitalize; }
+  .prob-pct { font-family: 'IBM Plex Mono', monospace; color: var(--text); }
+  .prob-track {
+    height: 4px;
+    background: var(--panel-2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .prob-fill {
+    height: 100%;
+    background: var(--text-faint);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .prob-fill.top { background: var(--teal); }
+
+  .error-box {
+    border: 1px solid rgba(248,113,113,0.3);
+    background: rgba(248,113,113,0.06);
+    color: var(--red);
+    font-size: 13px;
+    padding: 14px;
+    border-radius: 6px;
+  }
+
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 280px;
+    gap: 12px;
+  }
+  .loading-state .ring {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .loading-state p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.05em;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer {
+    margin-top: 20px;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-faint);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Rx</div>
+      <h1>Brain tumor classifier</h1>
+    </div>
+
+  </div>
+
+  <div class="panel">
+    <div class="pane">
+      <div class="pane-label">MRI input</div>
+      <div class="scan-frame" id="scanFrame" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept="image/*" onchange="handleFile(event)">
+        <div class="scanline" id="scanline"></div>
+        <img id="preview" alt="MRI preview">
+        <div class="placeholder" id="placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+          <p>Click to upload a scan</p>
+          <span>JPG or PNG</span>
+        </div>
+      </div>
+      <button id="predictBtn" onclick="predict()" disabled>Run classification</button>
+    </div>
+
+    <div class="pane">
+      <div class="pane-label">Result</div>
+      <div id="result">
+        <div class="result-empty">Upload an MRI scan to<br>see the prediction here.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Research demo only — not a substitute for clinical diagnosis.</footer>
+</div>
+
+<script>
+  let selectedFile = null;
+
+  function handleFile(event) {
+    selectedFile = event.target.files[0];
+    if (!selectedFile) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('preview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      document.getElementById('placeholder').style.display = 'none';
+    };
+    reader.readAsDataURL(selectedFile);
+    document.getElementById('predictBtn').disabled = false;
+    document.getElementById('result').innerHTML = '<div class="result-empty">Ready to classify.<br>Click "Run classification".</div>';
+  }
+
+  async function predict() {
+    if (!selectedFile) return;
+    const btn = document.getElementById('predictBtn');
+    const resultDiv = document.getElementById('result');
+    const scanline = document.getElementById('scanline');
+
+    btn.disabled = true;
+    btn.textContent = 'Analyzing...';
+    scanline.classList.add('active');
+    resultDiv.innerHTML = '<div class="loading-state"><div class="ring"></div><p>Running inference</p></div>';
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      const response = await fetch('/predict', { method: 'POST', body: formData });
+      const data = await response.json();
+
+      if (data.error) {
+        resultDiv.innerHTML = `<div class="error-box">${data.error}</div>`;
+      } else {
+        const entries = Object.entries(data.probabilities)
+          .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]));
+        const topClass = entries[0][0];
+
+        let probsHtml = entries.map(([cls, prob]) => {
+          const pct = parseFloat(prob);
+          const isTop = cls === topClass;
+          return `
+            <div class="prob-row">
+              <div class="prob-head">
+                <span class="prob-name">${cls}</span>
+                <span class="prob-pct">${prob}</span>
+              </div>
+              <div class="prob-track"><div class="prob-fill ${isTop ? 'top' : ''}" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join('');
+
+        resultDiv.innerHTML = `
+          <div class="verdict">
+            <div class="verdict-label">${data.prediction}</div>
+            <div class="verdict-conf">${data.confidence}</div>
+          </div>
+          ${probsHtml}`;
+      }
+    } catch (err) {
+      resultDiv.innerHTML = '<div class="error-box">Request failed. Check that the Flask server is running.</div>';
+    }
+
+    scanline.classList.remove('active');
+    btn.disabled = false;
+    btn.textContent = 'Run classification';
+  }
+</script>
+</body>
+</html>

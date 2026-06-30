@@ -1,0 +1,26 @@
+# Virtual environment
+brain_env/
+venv/
+env/
+
+# Dataset (too large for GitHub)
+dataset/
+
+# Trained model (too large for GitHub)
+*.h5
+*.pkl
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
