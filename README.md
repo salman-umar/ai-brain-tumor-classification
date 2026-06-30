@@ -41,12 +41,12 @@ brain-tumor-classification/
 
 ## ⚙️ Setup & Installation
 
-### Step 1 — Get the Dataset
+### Step 1 - Get the Dataset
 Download from Kaggle: [Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset)
 
 Extract it into the `dataset/` folder following the structure above.
 
-### Step 2 — Run Setup (Windows)
+### Step 2 - Run Setup (Windows)
 Double-click `setup_and_run.bat` or set up manually:
 ```bash
 python -m venv brain_env
@@ -55,10 +55,10 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-### Step 3 — Train the Model
+### Step 3 - Train the Model
 Open `brain_tumor_classification.ipynb` and run all cells top to bottom. Training runs for 15 epochs on CPU and took roughly 80 minutes in our run. The best checkpoint is saved automatically as `best_model.h5` and the final model as `brain_tumor_model.h5`.
 
-### Step 4 — Run the Flask API
+### Step 4 - Run the Flask API
 ```bash
 python app.py
 ```
@@ -85,7 +85,7 @@ curl -X POST -F "file=@mri_image.jpg" http://localhost:5000/predict
 ```
 Actual values depend on the uploaded image — this is just the response shape.
 
-**GET** `/health` — returns model load status and the list of classes.
+**GET** `/health` - returns model load status and the list of classes.
 
 ## 📊 Results
 
@@ -156,4 +156,5 @@ Dense(4 softmax)  ← Output: 4 tumor classes
 
 **Salman Umar**
 CS Undergraduate — COMSATS University Islamabad
+
 LinkedIn: linkedin.com/in/salman-umar-17641228a
